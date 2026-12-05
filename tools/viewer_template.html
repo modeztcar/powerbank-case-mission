@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Монтаж XT60E-M</title>
+<style>
+:root{--bg:#eef0ec;--panel:#ffffffee;--fg:#1d2420;--muted:#5d6a62;--line:#cfd5cf;--accent:#b8860b}
+@media (prefers-color-scheme:dark){:root{--bg:#141815;--panel:#1e2420ee;--fg:#e4e8e4;--muted:#9aa69e;--line:#38423b;--accent:#e0b33a}}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#c{position:fixed;inset:0}
+.ui{position:fixed;left:16px;top:16px;width:min(360px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:10px;backdrop-filter:blur(6px)}
+h1{font-size:16px;margin:0}
+.step{font-weight:600;min-height:2.9em}
+.step small{display:block;font-weight:400;color:var(--muted)}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:-6px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="ui">
+  <h1>Корпус 100W — монтаж XT60E-M</h1>
+  <div class="step" id="stepText"></div>
+  <input id="t" type="range" min="0" max="4" step="0.01" value="0" aria-label="Етап монтажу">
+  <div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+  <div class="row">
+    <button id="play">&#9654; Відтворити</button>
+    <button id="vOut">Ззовні</button>
+    <button id="vIn">Зсередини</button>
+    <button id="vSec">Збоку</button>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="ghost"> Прозорий корпус</label>
+    <label><input type="checkbox" id="cut"> Розріз через лівий роз'єм</label>
+  </div>
+  <div class="note">Роз'єм, гвинти й гайки M2.5 й дроти тут спрощені макети для перевірки посадки. Корпус узятий із 100w_scrn_xt60e_case.stl. Від стінки до внутрішнього ребра (висота 10 мм) — 20.2 мм. Миша: обертати / Shift або права кнопка — зсувати / коліщатко — масштаб.</div>
+</div>
+<script>/*THREE*/</script>
+<script>/*ORBIT*/</script>
+<script>
+const DATA=/*DATA*/;
+function geo(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(u.buffer),3));g.computeVertexNormals();return g;}
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(35,1,1,2000);cam.up.set(0,0,1);
+const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x667066,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.65);sun.position.set(80,120,160);scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xffffff,0.35);sun2.position.set(-90,-140,60);scene.add(sun2);
+const clip=new THREE.Plane(new THREE.Vector3(1,0,0),20);
+function mat(color,o={}){return new THREE.MeshStandardMaterial(Object.assign({color,roughness:.6,metalness:.05,flatShading:true,side:THREE.DoubleSide},o));}
+const M={case:mat(0x8ea893),housing:mat(0xf0c020),contacts:mat(0xd4a64a,{metalness:.7,roughness:.35}),
+  screws:mat(0x9aa0a6,{metalness:.8,roughness:.35}),nuts:mat(0xb0b5ba,{metalness:.8,roughness:.35}),
+  shrink:mat(0x2b2f33),wire_r:mat(0xc8322b),wire_b:mat(0x222222)};
+const O={};for(const k in DATA){O[k]=new THREE.Mesh(geo(DATA[k]),M[k]);scene.add(O[k]);}
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
+const steps=[
+ ['Старт: роз\'єми всередині корпусу','У задній стінці нові вирізи під XT60E-M і отвори Ø2.8 під M2.5 з кроком 20.5 мм. Гайки з комплекту поруч'],
+ ['1. Гайки M2.5 у ніші роз\'єму','Гайки з комплекту вставляються в шестигранні ніші на тильному боці вушок'],
+ ['2. Роз\'єм заводиться зсередини','Ніс проходить крізь стінку, вушка лягають на внутрішню поверхню'],
+ ['3. Гвинти M2.5×8 ззовні','Гвинти проходять крізь стінку і вкручуються в гайки в нішах вушок'],
+ ['4. Дроти з термоусадкою','~10 мм на пайку та термоусадку, далі дріт загинається вгору над ребром'],
+ ['Зібрано','Вигляд, коли все на місці']];
+const tEl=document.getElementById('t'),stepEl=document.getElementById('stepText');
+function apply(t){
+  const hy=-40*(1-ease(t-1));
+  O.housing.position.y=O.contacts.position.y=hy;
+  O.nuts.position.y=hy-14*(1-ease(t));
+  O.screws.position.y=30*(1-ease(t-2));O.screws.visible=t>2.001;
+  const w=ease(t-3);for(const k of ['shrink','wire_r','wire_b']){O[k].visible=t>3.001;O[k].position.y=-25*(1-w);}
+  const i=t<=0.001?0:t>=3.999?5:Math.min(4,Math.ceil(t));
+  stepEl.innerHTML=steps[i][0]+'<small>'+steps[i][1]+'</small>';
+}
+tEl.addEventListener('input',()=>{playing=false;apply(+tEl.value);});
+let playing=false,last=0;
+document.getElementById('play').onclick=()=>{if(+tEl.value>=4)tEl.value=0;playing=!playing;last=performance.now();};
+const views={vOut:[[85,170,75],[0,20,15]],vIn:[[-55,-120,95],[0,18,14]],vSec:[[-150,10,25],[-20,15,14]]};
+function setView(id){const [p,tg]=views[id];cam.position.set(...p);ctl.target.set(...tg);ctl.update();}
+for(const id in views)document.getElementById(id).onclick=()=>setView(id);
+document.getElementById('ghost').onchange=e=>{M.case.transparent=e.target.checked;M.case.opacity=e.target.checked?.28:1;M.case.depthWrite=!e.target.checked;M.case.needsUpdate=true;};
+document.getElementById('cut').onchange=e=>{const pl=e.target.checked?[clip]:[];for(const k in M){M[k].clippingPlanes=pl;M[k].needsUpdate=true;}if(e.target.checked)setView('vSec');};
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();setView('vIn');apply(0);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){requestAnimationFrame(loop);
+  if(playing){let t=+tEl.value+(now-last)/1000*(reduce?4:0.55);if(t>=4){t=4;playing=false;}tEl.value=t;apply(t);}
+  last=now;ctl.update();renderer.render(scene,cam);}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

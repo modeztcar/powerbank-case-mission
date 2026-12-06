@@ -45,3 +45,12 @@
 5. `bl.py` — рендер у Blender. `render.py` / `sec.py` — аналіз і перерізи оригіналу.
 
 Стан і рішення: [docs/STATE.md](docs/STATE.md).
+
+## Ліцензія
+
+Моделі, рендери і скрипти цього репозиторію поширюються за ліцензією
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (повний текст у [LICENSE](LICENSE)).
+Їх можна друкувати, змінювати і поширювати, зокрема комерційно, якщо вказати автора: modeztcar,
+https://github.com/modeztcar/powerbank-case-mission.
+
+Файл `preview/xt60e_mount_v4.html` містить вбудовані three.js і OrbitControls (ліцензія MIT, © three.js authors).
